@@ -81,9 +81,13 @@ export default function Header({ onStartQuiz }) {
             {/* Desktop: Auth actions */}
             {user ? (
               <div className="hidden md:flex items-center gap-3">
-                <span className="text-label-md text-on-surface-variant dark:text-surface-variant font-medium">
-                  Hi, {user.name.split(' ')[0]} 👋
-                </span>
+                <Link
+                  to="/dashboard"
+                  className="px-4 py-2 rounded-xl bg-surface-container dark:bg-white/10 text-deep-indigo dark:text-surface-white font-label-md text-label-md hover:text-coral-pulse transition-colors flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-coral-pulse">space_dashboard</span>
+                  <span>Dashboard</span>
+                </Link>
                 <button
                   onClick={handleLogout}
                   className="text-label-md text-on-surface-variant dark:text-surface-variant hover:text-error dark:hover:text-error transition-colors duration-200"
@@ -168,9 +172,14 @@ export default function Header({ onStartQuiz }) {
           <div className="flex flex-col gap-4 border-t border-surface-container-highest dark:border-white/10 pt-6 mb-10">
             {user ? (
               <>
-                <p className="text-label-md text-center text-on-surface-variant dark:text-surface-variant">
-                  Signed in as <span className="font-bold text-deep-indigo dark:text-surface-white">{user.name.split(' ')[0]}</span>
-                </p>
+                <Link
+                  to="/dashboard"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="font-label-md text-label-md text-center py-3 rounded-xl bg-surface-container dark:bg-white/10 text-deep-indigo dark:text-surface-white hover:text-coral-pulse transition-colors flex items-center justify-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-coral-pulse">space_dashboard</span>
+                  <span>Go to Dashboard</span>
+                </Link>
                 <button
                   onClick={() => { setIsMobileMenuOpen(false); handleLogout(); }}
                   className="font-label-md text-label-md text-center py-3 text-error hover:opacity-80 transition-opacity duration-200 border border-error/30 rounded-xl"

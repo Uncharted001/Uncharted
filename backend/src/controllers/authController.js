@@ -58,6 +58,7 @@ const register = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        profile: user.profile,
         createdAt: user.createdAt,
       },
     });
@@ -105,6 +106,8 @@ const login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        profile: user.profile,
+        createdAt: user.createdAt,
       },
     });
   } catch (error) {
@@ -139,4 +142,55 @@ const getMe = async (req, res) => {
   });
 };
 
-module.exports = { register, login, logout, getMe };
+// PUT /api/auth/profile  (protected)
+const updateProfile = async (req, res) => {
+  try {
+    const { name, board, grade, quizResult } = req.body;
+    const updates = {};
+
+    if (typeof name === 'string' && name.trim()) {
+      updates.name = name.trim();
+    }
+    if (typeof board === 'string') {
+      updates['profile.board'] = board.trim();
+    }
+    if (typeof grade === 'string') {
+      updates['profile.grade'] = grade.trim();
+    }
+    if (typeof quizResult === 'string') {
+      updates['profile.quizResult'] = quizResult.trim();
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).select('-password');
+
+    if (!updatedUser) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully.',
+      user: {
+        id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        profile: updatedUser.profile,
+        createdAt: updatedUser.createdAt,
+      },
+    });
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      const messages = Object.values(error.errors).map((e) => e.message);
+      return res.status(400).json({ success: false, message: messages.join('. ') });
+    }
+    console.error('Update profile error:', error);
+    res.status(500).json({ success: false, message: 'Server error. Please try again.' });
+  }
+};
+
+module.exports = { register, login, logout, getMe, updateProfile };
